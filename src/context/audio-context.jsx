@@ -393,6 +393,22 @@ export function AudioProvider({ children }) {
     setIsMuted(next);
   }, [isMuted]);
 
+  const closePlayer = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
+    }
+    setIsPlaying(false);
+    setIsLoading(false);
+    setCurrentTime(0);
+    setDuration(0);
+    setStreamError(null);
+    setSleepMode(null);
+    setSleepSecondsLeft(0);
+    setActiveBook(null);
+  }, []);
+
   const setSleepTimer = useCallback(
     (mode) => {
       if (!mode || mode === "off") {
@@ -522,6 +538,7 @@ export function AudioProvider({ children }) {
         toggleMute,
         setSleepTimer,
         downloadChapterOffline,
+        closePlayer,
       }}
     >
       {/* Persistent Hidden HTML5 Audio Element */}

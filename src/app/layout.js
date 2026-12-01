@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Space_Grotesk, Courier_Prime, Anek_Bangla } from "next/font/google";
 import "./globals.css";
 import { AudioProvider } from "@/context/audio-context";
@@ -42,7 +43,9 @@ export default function RootLayout({ children }) {
       >
         <AudioProvider>
           {children}
-          <MobileMiniPlayer />
+          <Suspense fallback={null}>
+            <MobileMiniPlayer />
+          </Suspense>
         </AudioProvider>
       </body>
     </html>
