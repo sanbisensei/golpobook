@@ -77,7 +77,10 @@ export function AudioProvider({ children }) {
       });
     };
 
-    supabase.auth.getUser().then(({ data: { user } }) => hydratePlan(user?.id)).catch(() => {});
+    supabase.auth
+      .getUser()
+      .then(({ data: { user } }) => hydratePlan(user?.id))
+      .catch(() => {});
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -99,12 +102,15 @@ export function AudioProvider({ children }) {
             positionSeconds: safePos,
             completed: Boolean(completed),
             updatedAt: Date.now(),
-          })
+          }),
         );
       } catch {
         // Ignore storage quota errors
       }
-      if (tierCapabilities.plan !== "plus" && tierCapabilities.plan !== "premium") {
+      if (
+        tierCapabilities.plan !== "plus" &&
+        tierCapabilities.plan !== "premium"
+      ) {
         return;
       }
       try {
@@ -122,7 +128,7 @@ export function AudioProvider({ children }) {
         // Silent fail for network
       }
     },
-    [activeBook, currentChapter, tierCapabilities.plan]
+    [activeBook, currentChapter, tierCapabilities.plan],
   );
 
   // Load and play a chapter
@@ -235,7 +241,7 @@ export function AudioProvider({ children }) {
         setIsLoading(false);
       }
     },
-    [playbackSpeed]
+    [playbackSpeed],
   );
 
   // Select a book into the global player (without interrupting if it's already playing)
@@ -269,7 +275,9 @@ export function AudioProvider({ children }) {
         if (res.ok) {
           const { progress } = await res.json();
           if (progress?.chapter_id && book.chapters?.length) {
-            const foundIdx = book.chapters.findIndex((c) => c.id === progress.chapter_id);
+            const foundIdx = book.chapters.findIndex(
+              (c) => c.id === progress.chapter_id,
+            );
             if (foundIdx >= 0) {
               resumeIdx = foundIdx;
               resumeSec = progress.position_seconds || 0;
@@ -286,7 +294,7 @@ export function AudioProvider({ children }) {
         await loadAndPlayChapter(book, resumeIdx, true, resumeSec);
       }
     },
-    [activeBook?.id, activeChapterIndex, isPlaying, loadAndPlayChapter]
+    [activeBook?.id, activeChapterIndex, isPlaying, loadAndPlayChapter],
   );
 
   const togglePlayPause = useCallback(async () => {
@@ -298,17 +306,39 @@ export function AudioProvider({ children }) {
       return;
     }
     const hasSrc = Boolean(audioRef.current.getAttribute("src"));
-    if (!hasSrc || streamError?.type === "UPGRADE_REQUIRED" || streamError?.type === "AUTH_REQUIRED") {
-      await loadAndPlayChapter(activeBook, activeChapterIndex, true, hasSrc ? currentTime : 0);
+    if (
+      !hasSrc ||
+      streamError?.type === "UPGRADE_REQUIRED" ||
+      streamError?.type === "AUTH_REQUIRED"
+    ) {
+      await loadAndPlayChapter(
+        activeBook,
+        activeChapterIndex,
+        true,
+        hasSrc ? currentTime : 0,
+      );
     } else {
       try {
         await audioRef.current.play();
         setIsPlaying(true);
       } catch {
-        await loadAndPlayChapter(activeBook, activeChapterIndex, true, currentTime);
+        await loadAndPlayChapter(
+          activeBook,
+          activeChapterIndex,
+          true,
+          currentTime,
+        );
       }
     }
-  }, [activeBook, activeChapterIndex, currentTime, isPlaying, loadAndPlayChapter, streamError?.type, syncProgress]);
+  }, [
+    activeBook,
+    activeChapterIndex,
+    currentTime,
+    isPlaying,
+    loadAndPlayChapter,
+    streamError?.type,
+    syncProgress,
+  ]);
 
   const selectChapter = useCallback(
     async (index) => {
@@ -318,7 +348,7 @@ export function AudioProvider({ children }) {
       setDuration(0);
       await loadAndPlayChapter(activeBook, index, true, 0);
     },
-    [activeBook, loadAndPlayChapter]
+    [activeBook, loadAndPlayChapter],
   );
 
   const skipBy = useCallback(
@@ -331,17 +361,25 @@ export function AudioProvider({ children }) {
         setStreamError({
           type: "UPGRADE_REQUIRED",
           requiredTier: "plus",
-          message: "Free tier limits forward seeking to +15s. Upgrade to Plus for unrestricted scrubbing.",
+          message:
+            "Free tier limits forward seeking to +15s. Upgrade to Plus for unrestricted scrubbing.",
         });
       }
       const maxTarget = tierCapabilities.previewLimitSeconds
         ? Math.min(dur || Infinity, tierCapabilities.previewLimitSeconds)
         : dur || Infinity;
-      const next = Math.max(0, Math.min(maxTarget, audioRef.current.currentTime + effectiveDelta));
+      const next = Math.max(
+        0,
+        Math.min(maxTarget, audioRef.current.currentTime + effectiveDelta),
+      );
       audioRef.current.currentTime = next;
       setCurrentTime(next);
     },
-    [duration, tierCapabilities.allowFullSeeking, tierCapabilities.previewLimitSeconds]
+    [
+      duration,
+      tierCapabilities.allowFullSeeking,
+      tierCapabilities.previewLimitSeconds,
+    ],
   );
 
   const seekToRatio = useCallback(
@@ -350,23 +388,34 @@ export function AudioProvider({ children }) {
       let target = Math.max(0, Math.min(1, ratio)) * duration;
 
       // REQ-13: Free/Guest tier allows rewind, but caps forward seeking to +15s
-      if (!tierCapabilities.allowFullSeeking && target > audioRef.current.currentTime + 15) {
+      if (
+        !tierCapabilities.allowFullSeeking &&
+        target > audioRef.current.currentTime + 15
+      ) {
         target = Math.min(duration, audioRef.current.currentTime + 15);
         setStreamError({
           type: "UPGRADE_REQUIRED",
           requiredTier: "plus",
-          message: "Free tier limits forward seeking to +15s. Upgrade to Plus for unrestricted scrubbing.",
+          message:
+            "Free tier limits forward seeking to +15s. Upgrade to Plus for unrestricted scrubbing.",
         });
       }
 
-      if (tierCapabilities.previewLimitSeconds && target > tierCapabilities.previewLimitSeconds) {
+      if (
+        tierCapabilities.previewLimitSeconds &&
+        target > tierCapabilities.previewLimitSeconds
+      ) {
         target = tierCapabilities.previewLimitSeconds;
       }
 
       audioRef.current.currentTime = target;
       setCurrentTime(target);
     },
-    [duration, tierCapabilities.allowFullSeeking, tierCapabilities.previewLimitSeconds]
+    [
+      duration,
+      tierCapabilities.allowFullSeeking,
+      tierCapabilities.previewLimitSeconds,
+    ],
   );
 
   const cycleSpeed = useCallback(() => {
@@ -442,7 +491,7 @@ export function AudioProvider({ children }) {
         setSleepSecondsLeft(mins * 60);
       }
     },
-    [tierCapabilities.allowSleepTimer]
+    [tierCapabilities.allowSleepTimer],
   );
 
   // Cache authorized chapter in IndexedDB for offline playback (REQ-30)
@@ -472,7 +521,8 @@ export function AudioProvider({ children }) {
         setStreamError({
           type: "UPGRADE_REQUIRED",
           requiredTier: "plus",
-          message: "Offline caching requires Plus (1 chapter) or Premium (unlimited).",
+          message:
+            "Offline caching requires Plus (1 chapter) or Premium (unlimited).",
         });
         return { ok: false };
       }
@@ -482,7 +532,8 @@ export function AudioProvider({ children }) {
           setStreamError({
             type: "UPGRADE_REQUIRED",
             requiredTier: "premium",
-            message: "Plus allows 1 offline chapter at a time. Upgrade to Premium for unlimited offline chapters.",
+            message:
+              "Plus allows 1 offline chapter at a time. Upgrade to Premium for unlimited offline chapters.",
           });
           return { ok: false };
         }
@@ -554,7 +605,10 @@ export function AudioProvider({ children }) {
         onTimeUpdate={() => {
           if (!audioRef.current) return;
           const t = audioRef.current.currentTime;
-          if (tierCapabilities.previewLimitSeconds && t >= tierCapabilities.previewLimitSeconds) {
+          if (
+            tierCapabilities.previewLimitSeconds &&
+            t >= tierCapabilities.previewLimitSeconds
+          ) {
             audioRef.current.pause();
             audioRef.current.currentTime = tierCapabilities.previewLimitSeconds;
             setCurrentTime(tierCapabilities.previewLimitSeconds);
@@ -564,7 +618,9 @@ export function AudioProvider({ children }) {
               type: "UPGRADE_REQUIRED",
               requiredTier: reqTier,
               message: `20-second preview ended. Please subscribe to ${
-                reqTier === "premium" ? "GolpoBook Premium" : "GolpoBook Plus or Premium"
+                reqTier === "premium"
+                  ? "GolpoBook Premium"
+                  : "GolpoBook Plus or Premium"
               } to continue listening.`,
             });
             return;

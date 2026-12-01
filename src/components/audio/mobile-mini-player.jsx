@@ -54,6 +54,7 @@ export function MobileMiniPlayer() {
     origX: 0,
     origY: 0,
     moved: false,
+    inCloseZone: false,
   });
   const cardRef = useRef(null);
 
@@ -142,6 +143,7 @@ export function MobileMiniPlayer() {
       origX: rect.left,
       origY: rect.top,
       moved: false,
+      inCloseZone: false,
     };
     setIsDragging(true);
   };
@@ -167,24 +169,29 @@ export function MobileMiniPlayer() {
 
     const centerX = nextX + cardW / 2;
     const inCloseZone =
-      nextY < 130 &&
-      Math.abs(centerX - window.innerWidth / 2) < 110;
+      (nextY < 135 || e.clientY < 135) &&
+      Math.abs(centerX - window.innerWidth / 2) < 130;
+    st.inCloseZone = inCloseZone;
     setOverCloseZone(inCloseZone);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e) => {
     const st = dragStateRef.current;
     if (!st.active) return;
+    const shouldClose =
+      st.inCloseZone ||
+      (st.moved && e?.clientY < 120 && Math.abs(e.clientX - window.innerWidth / 2) < 130);
     st.active = false;
+    st.inCloseZone = false;
     setIsDragging(false);
+    setOverCloseZone(false);
 
-    if (overCloseZone) {
-      setOverCloseZone(false);
+    if (shouldClose) {
       setDragPos(null);
+      setExpanded(false);
       closePlayer();
       return;
     }
-    setOverCloseZone(false);
   };
 
   const handleCloseTap = () => {
@@ -195,17 +202,23 @@ export function MobileMiniPlayer() {
 
   return (
     <>
-      {/* Drag-to-Close Drop Zone at TOP (appears while dragging) */}
+      {/* Huge Cut-Circle Drop-to-Close Zone hanging from the TOP (appears while dragging) */}
       {!expanded && isDragging && (
-        <div className="lg:hidden fixed top-20 left-0 right-0 z-50 flex justify-center pointer-events-none">
+        <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
           <div
-            className={`px-4 py-2 rounded-full border-2 border-ink font-sans text-xs font-bold uppercase flex items-center gap-1.5 shadow-hard-sm transition-all duration-150 ${
+            className={`w-64 h-28 rounded-b-full border-b-2 border-x-2 border-ink font-sans text-xs font-bold uppercase flex flex-col items-center justify-end pb-4 gap-1 shadow-hard-md transition-all duration-150 ${
               overCloseZone
                 ? "bg-red-600 text-white scale-110"
-                : "bg-card text-foreground opacity-90"
+                : "bg-card/95 text-foreground"
             }`}
           >
-            <X className="size-4" />
+            <div
+              className={`size-9 rounded-full border-[1.5px] border-ink flex items-center justify-center ${
+                overCloseZone ? "bg-white text-red-600" : "bg-red-100 text-red-700"
+              }`}
+            >
+              <X className="size-5 stroke-[2.5]" />
+            </div>
             <span>{overCloseZone ? "Release to Close" : "Drop Here to Close"}</span>
           </div>
         </div>
