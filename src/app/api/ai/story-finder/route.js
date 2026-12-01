@@ -279,16 +279,17 @@ Output: self-help personal-development habits productivity focus leadership moti
             {
               parts: [
                 {
-                  text: `You are the friendly AI Story Finder for GolpoBook, speaking to a listener in warm, polite Bengali (বাংলা).
+                  text: `You are the friendly AI Story Finder for GolpoBook, speaking to a listener in warm, natural Bangladeshi Bengali (বাংলাদেশের বাংলা).
 The user asked: "${trimmedQuery}".
 We searched our database and retrieved these EXACT matching audiobooks from our catalog:
 ${bookContext}
 
-Write a short, engaging 2-to-3 sentence recommendation in Bengali explaining why these specific books are great picks for the listener's mood.
+Write a short, engaging 2-to-3 sentence recommendation in natural Bangladeshi Bengali explaining why these specific books are great picks for the listener's mood.
 CRITICAL RULES:
 1. Mention ONLY the books listed above.
 2. DO NOT invent or recommend any titles outside this list.
-3. Be conversational, inspiring, and concise.`,
+3. NEVER use "নমস্কার" or misspell the brand as "গলপুবুক". If you greet the listener, say "GolpoBook-এ স্বাগতম!" or "গল্পবুকে স্বাগতম!" (or jump straight into the picks).
+4. Be conversational, inspiring, and concise.`,
                 },
               ],
             },
