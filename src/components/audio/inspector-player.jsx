@@ -213,6 +213,28 @@ export function InspectorPlayer({ book }) {
         </div>
       </div>
 
+      {/* Preview-Only Notice when playing a paid book's free preview chapter */}
+      {!audio.streamError &&
+        (() => {
+          const rank = { guest: 0, free: 0, plus: 1, premium: 2 };
+          const hasAccess =
+            (rank[audio.tierCapabilities?.plan] ?? 0) >= (rank[displayBook.tier] ?? 0);
+          if (hasAccess || !currentChapter?.is_preview) return null;
+          return (
+            <div className="mt-4 px-3 py-2 border-[1.5px] border-ink rounded-xl bg-canary/35 shadow-hard-2xs flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-bold text-ink">
+                PREVIEW ONLY • Unlock full book with {displayBook.tier.toUpperCase()}
+              </span>
+              <Link
+                href="/pricing"
+                className="px-2.5 py-0.5 bg-terracotta text-white border border-ink rounded-md font-sans text-[10px] font-bold uppercase shrink-0"
+              >
+                Upgrade
+              </Link>
+            </div>
+          );
+        })()}
+
       {/* Stream Authorization Warning Banner */}
       {audio.streamError && (
         <div className="mt-4 p-3.5 border-[1.5px] border-ink rounded-xl bg-amber-50 dark:bg-amber-950/40 shadow-hard-xs flex flex-col gap-2">

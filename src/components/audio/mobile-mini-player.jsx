@@ -135,7 +135,7 @@ export function MobileMiniPlayer() {
                   </p>
                   <p className="font-mono text-[10px] text-muted-foreground truncate">
                     {currentChapter
-                      ? `Ch ${currentChapter.chapter_number}: ${currentChapter.title}`
+                      ? `${!hasBookAccess && currentChapter.is_preview ? "Preview • " : ""}Ch ${currentChapter.chapter_number}: ${currentChapter.title}`
                       : activeBook.author}
                   </p>
                 </div>
@@ -197,7 +197,7 @@ export function MobileMiniPlayer() {
 
             <div className="text-center min-w-0">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-terracotta block">
-                Now Playing
+                {!hasBookAccess && currentChapter?.is_preview ? "Preview Only" : "Now Playing"}
               </span>
               <span className="font-heading text-xs font-bold uppercase text-foreground truncate block max-w-[180px]">
                 {activeBook.category || "Audiobook"}

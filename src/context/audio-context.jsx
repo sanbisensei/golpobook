@@ -167,6 +167,13 @@ export function AudioProvider({ children }) {
         const data = await response.json();
 
         if (!response.ok) {
+          if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.removeAttribute("src");
+            audioRef.current.load();
+          }
+          setCurrentTime(0);
+          setDuration(0);
           setIsLoading(false);
           setIsPlaying(false);
           setStreamError({
@@ -290,8 +297,9 @@ export function AudioProvider({ children }) {
       syncProgress(audioRef.current.currentTime);
       return;
     }
-    if (!audioRef.current.src || audioRef.current.src === window.location.href) {
-      await loadAndPlayChapter(activeBook, activeChapterIndex, true, currentTime);
+    const hasSrc = Boolean(audioRef.current.getAttribute("src"));
+    if (!hasSrc || streamError?.type === "UPGRADE_REQUIRED" || streamError?.type === "AUTH_REQUIRED") {
+      await loadAndPlayChapter(activeBook, activeChapterIndex, true, hasSrc ? currentTime : 0);
     } else {
       try {
         await audioRef.current.play();
@@ -300,7 +308,7 @@ export function AudioProvider({ children }) {
         await loadAndPlayChapter(activeBook, activeChapterIndex, true, currentTime);
       }
     }
-  }, [activeBook, activeChapterIndex, currentTime, isPlaying, loadAndPlayChapter, syncProgress]);
+  }, [activeBook, activeChapterIndex, currentTime, isPlaying, loadAndPlayChapter, streamError?.type, syncProgress]);
 
   const selectChapter = useCallback(
     async (index) => {
