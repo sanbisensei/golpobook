@@ -334,11 +334,14 @@ export function AudioProvider({ children }) {
           message: "Free tier limits forward seeking to +15s. Upgrade to Plus for unrestricted scrubbing.",
         });
       }
-      const next = Math.max(0, Math.min(dur || Infinity, audioRef.current.currentTime + effectiveDelta));
+      const maxTarget = tierCapabilities.previewLimitSeconds
+        ? Math.min(dur || Infinity, tierCapabilities.previewLimitSeconds)
+        : dur || Infinity;
+      const next = Math.max(0, Math.min(maxTarget, audioRef.current.currentTime + effectiveDelta));
       audioRef.current.currentTime = next;
       setCurrentTime(next);
     },
-    [duration, tierCapabilities.allowFullSeeking]
+    [duration, tierCapabilities.allowFullSeeking, tierCapabilities.previewLimitSeconds]
   );
 
   const seekToRatio = useCallback(
@@ -356,10 +359,14 @@ export function AudioProvider({ children }) {
         });
       }
 
+      if (tierCapabilities.previewLimitSeconds && target > tierCapabilities.previewLimitSeconds) {
+        target = tierCapabilities.previewLimitSeconds;
+      }
+
       audioRef.current.currentTime = target;
       setCurrentTime(target);
     },
-    [duration, tierCapabilities.allowFullSeeking]
+    [duration, tierCapabilities.allowFullSeeking, tierCapabilities.previewLimitSeconds]
   );
 
   const cycleSpeed = useCallback(() => {
@@ -547,6 +554,21 @@ export function AudioProvider({ children }) {
         onTimeUpdate={() => {
           if (!audioRef.current) return;
           const t = audioRef.current.currentTime;
+          if (tierCapabilities.previewLimitSeconds && t >= tierCapabilities.previewLimitSeconds) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = tierCapabilities.previewLimitSeconds;
+            setCurrentTime(tierCapabilities.previewLimitSeconds);
+            setIsPlaying(false);
+            const reqTier = activeBook?.tier || "plus";
+            setStreamError({
+              type: "UPGRADE_REQUIRED",
+              requiredTier: reqTier,
+              message: `20-second preview ended. Please subscribe to ${
+                reqTier === "premium" ? "GolpoBook Premium" : "GolpoBook Plus or Premium"
+              } to continue listening.`,
+            });
+            return;
+          }
           setCurrentTime(t);
           const now = Date.now();
           if (now - lastProgressSyncRef.current > 10000) {

@@ -223,7 +223,7 @@ export function InspectorPlayer({ book }) {
           return (
             <div className="mt-4 px-3 py-2 border-[1.5px] border-ink rounded-xl bg-canary/35 shadow-hard-2xs flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] font-bold text-ink">
-                PREVIEW ONLY • Unlock full book with {displayBook.tier.toUpperCase()}
+                20s PREVIEW ONLY • Subscribe to {displayBook.tier.toUpperCase()} for full book
               </span>
               <Link
                 href="/pricing"

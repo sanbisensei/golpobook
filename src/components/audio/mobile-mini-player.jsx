@@ -167,8 +167,8 @@ export function MobileMiniPlayer() {
 
     const centerX = nextX + cardW / 2;
     const inCloseZone =
-      nextY + cardH > window.innerHeight - 130 &&
-      Math.abs(centerX - window.innerWidth / 2) < 95;
+      nextY < 130 &&
+      Math.abs(centerX - window.innerWidth / 2) < 110;
     setOverCloseZone(inCloseZone);
   };
 
@@ -195,9 +195,9 @@ export function MobileMiniPlayer() {
 
   return (
     <>
-      {/* Drag-to-Close Drop Zone (appears while dragging) */}
+      {/* Drag-to-Close Drop Zone at TOP (appears while dragging) */}
       {!expanded && isDragging && (
-        <div className="lg:hidden fixed bottom-16 left-0 right-0 z-50 flex justify-center pointer-events-none">
+        <div className="lg:hidden fixed top-20 left-0 right-0 z-50 flex justify-center pointer-events-none">
           <div
             className={`px-4 py-2 rounded-full border-2 border-ink font-sans text-xs font-bold uppercase flex items-center gap-1.5 shadow-hard-sm transition-all duration-150 ${
               overCloseZone
@@ -341,7 +341,7 @@ export function MobileMiniPlayer() {
 
             <div className="text-center min-w-0">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-terracotta block">
-                {!hasBookAccess && currentChapter?.is_preview ? "Preview Only" : "Now Playing"}
+                {!hasBookAccess && currentChapter?.is_preview ? "20s Preview Only" : "Now Playing"}
               </span>
               <span className="font-heading text-xs font-bold uppercase text-foreground truncate block max-w-[180px]">
                 {activeBook.category || "Audiobook"}

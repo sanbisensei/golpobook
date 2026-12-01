@@ -85,33 +85,20 @@ export async function POST(request) {
     }
 
     // 3. 4-Tier Access Authorization Evaluation
-    if (!isPreview) {
-      if (!user) {
-        return NextResponse.json(
-          {
-            error: "AUTH_REQUIRED",
-            message: "Sign in to listen to full chapters.",
-            chapterId,
-            isPreview: false,
-          },
-          { status: 401 }
-        );
-      }
+    const hasFullAccess =
+      userPlan === "premium" ||
+      (userPlan === "plus" && (bookTier === "free" || bookTier === "plus")) ||
+      (userPlan === "free" && bookTier === "free");
 
-      let isAllowed = false;
-      if (userPlan === "premium") {
-        isAllowed = true;
-      } else if (userPlan === "plus") {
-        isAllowed = bookTier === "free" || bookTier === "plus";
-      } else if (userPlan === "free") {
-        isAllowed = bookTier === "free";
-      }
-
-      if (!isAllowed) {
+    if (!isPreview && !hasFullAccess) {
+      if (bookTier === "plus" || bookTier === "premium") {
         return NextResponse.json(
           {
             error: "UPGRADE_REQUIRED",
-            message: `This chapter requires a GolpoBook ${bookTier.toUpperCase()} subscription.`,
+            message:
+              bookTier === "premium"
+                ? "Please subscribe to GolpoBook Premium to listen to this audiobook."
+                : "Please subscribe to GolpoBook Plus or Premium to listen to this audiobook.",
             requiredTier: bookTier,
             currentPlan: userPlan,
             chapterId,
@@ -120,13 +107,26 @@ export async function POST(request) {
           { status: 403 }
         );
       }
+
+      return NextResponse.json(
+        {
+          error: "AUTH_REQUIRED",
+          message: "Sign in to listen to full chapters.",
+          chapterId,
+          isPreview: false,
+        },
+        { status: 401 }
+      );
     }
+
+    const previewLimitSeconds = !hasFullAccess && isPreview && bookTier !== "free" ? 20 : null;
 
     const tierCapabilities = {
       plan: userPlan,
       maxSpeed: userPlan === "premium" ? 2.0 : userPlan === "plus" ? 1.5 : 1.0,
       allowSleepTimer: userPlan === "plus" || userPlan === "premium",
       allowFullSeeking: userPlan === "plus" || userPlan === "premium",
+      previewLimitSeconds,
     };
 
     // 4. Generate 15-minute Signed URL from Supabase Storage 'audio-vault'
