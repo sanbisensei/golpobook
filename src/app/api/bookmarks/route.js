@@ -91,6 +91,45 @@ export async function POST(request) {
       return NextResponse.json({ bookmarked: false });
     }
 
+    // Enforce playlists_and_bookmarks_limit from tier_limits (Free: 5, Plus/Premium: unlimited)
+    const { data: sub } = await supabase
+      .from("user_subscriptions")
+      .select("plan_id")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .maybeSingle();
+
+    const plan = sub?.plan_id || "free";
+
+    const { data: limitRow } = await supabase
+      .from("tier_limits")
+      .select("limit_value")
+      .eq("tier", plan)
+      .eq("feature", "playlists_and_bookmarks_limit")
+      .maybeSingle();
+
+    const maxBookmarks = limitRow?.limit_value ?? (plan === "free" ? 5 : null);
+
+    if (maxBookmarks !== null) {
+      const { count } = await supabase
+        .from("bookmarks")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id);
+
+      if ((count ?? 0) >= maxBookmarks) {
+        return NextResponse.json(
+          {
+            error: "UPGRADE_REQUIRED",
+            requiredTier: "plus",
+            message: `Free tier is limited to ${maxBookmarks} saved audiobooks. Upgrade to Plus for unlimited bookmarks.`,
+            limit: maxBookmarks,
+            count,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     const { error: insertErr } = await supabase.from("bookmarks").insert({
       user_id: user.id,
       audiobook_id: audiobookId,

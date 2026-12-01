@@ -1,9 +1,31 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+async function hasCrossDeviceSync(supabase, userId) {
+  const { data: sub } = await supabase
+    .from("user_subscriptions")
+    .select("plan_id")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .maybeSingle();
+
+  const plan = sub?.plan_id || "free";
+  const { data: limitRow } = await supabase
+    .from("tier_limits")
+    .select("limit_value")
+    .eq("tier", plan)
+    .eq("feature", "cross_device_sync_enabled")
+    .maybeSingle();
+
+  if (limitRow && limitRow.limit_value !== null) {
+    return Number(limitRow.limit_value) >= 1;
+  }
+  return plan === "plus" || plan === "premium";
+}
+
 /**
  * GET /api/audio/progress?audiobookId=...
- * Returns saved playback position for the authenticated user.
+ * Returns saved playback position for Plus & Premium users (cloud cross-device sync).
  */
 export async function GET(request) {
   try {
@@ -17,6 +39,13 @@ export async function GET(request) {
 
     if (!user) {
       return NextResponse.json({ progress: null });
+    }
+
+    const syncAllowed = await hasCrossDeviceSync(supabase, user.id);
+    if (!syncAllowed) {
+      return audiobookId
+        ? NextResponse.json({ progress: null, localOnly: true })
+        : NextResponse.json({ history: [], localOnly: true });
     }
 
     if (audiobookId) {
@@ -70,6 +99,15 @@ export async function POST(request) {
 
     if (!user) {
       return NextResponse.json({ saved: false, reason: "UNAUTHENTICATED" }, { status: 401 });
+    }
+
+    const syncAllowed = await hasCrossDeviceSync(supabase, user.id);
+    if (!syncAllowed) {
+      return NextResponse.json({
+        saved: false,
+        localOnly: true,
+        reason: "CROSS_DEVICE_SYNC_REQUIRES_PLUS",
+      });
     }
 
     const safePos = Math.max(0, Math.floor(Number(positionSeconds) || 0));

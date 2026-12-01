@@ -31,28 +31,38 @@ export async function POST(request) {
     const supabase = await createClient();
     const geminiApiKey = process.env.GEMINI_API_KEY;
 
-    // 1. Quota Check for Authenticated Users (Optional for guests)
+    // 1. Require auth & enforce daily quota (Free: 1/day, Plus: 10/day, Premium: unlimited)
     let quotaInfo = { allowed: true };
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (user) {
-      const { data: quotaResult } = await supabase.rpc("check_and_consume_ai_quota", {
-        p_feature: "story_finder_daily",
-      });
-      if (quotaResult) {
-        quotaInfo = quotaResult;
-        if (!quotaResult.allowed) {
-          return NextResponse.json(
-            {
-              error: "QUOTA_EXCEEDED",
-              message: "Daily AI Story Finder limit reached for your plan. Please upgrade for more searches.",
-              quotaInfo,
-            },
-            { status: 429 }
-          );
-        }
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: "AUTH_REQUIRED",
+          message:
+            "Sign in to use AI Story Finder (1/day Free, 10/day Plus, Unlimited Premium).",
+        },
+        { status: 401 }
+      );
+    }
+
+    const { data: quotaResult } = await supabase.rpc("check_and_consume_ai_quota", {
+      p_feature: "story_finder_daily",
+    });
+    if (quotaResult) {
+      quotaInfo = quotaResult;
+      if (!quotaResult.allowed) {
+        return NextResponse.json(
+          {
+            error: "QUOTA_EXCEEDED",
+            message:
+              "Daily AI Story Finder limit reached for your plan. Upgrade for more searches.",
+            quotaInfo,
+          },
+          { status: 429 }
+        );
       }
     }
 

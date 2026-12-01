@@ -189,10 +189,12 @@ export function BookDetailView({ book }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ audiobookId: book.id }),
       });
-      if (res.status === 401 && audio) {
+      if ((res.status === 401 || res.status === 403) && audio) {
+        const d = await res.json().catch(() => ({}));
         audio.setStreamError({
-          type: "AUTH_REQUIRED",
-          message: "Sign in to save audiobooks to your library.",
+          type: d.error || (res.status === 401 ? "AUTH_REQUIRED" : "UPGRADE_REQUIRED"),
+          requiredTier: d.requiredTier || "plus",
+          message: d.message || "Sign in to save audiobooks to your library.",
         });
       } else if (res.ok) {
         const d = await res.json();

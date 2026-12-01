@@ -462,7 +462,6 @@ export function InspectorPlayer({ book }) {
 
           <button
             type="button"
-            onClick={() => setShowTimerMenu((v) => !v)}
             onClick={() => {
               if (!audio.tierCapabilities?.allowSleepTimer) {
                 audio.setStreamError({
@@ -488,7 +487,6 @@ export function InspectorPlayer({ book }) {
                 : "Sleep Timer requires Plus or Premium"
             }
           >
-            <Clock className="size-3.5" />
             {audio.tierCapabilities?.allowSleepTimer ? (
               <Clock className="size-3.5" />
             ) : (
@@ -517,7 +515,6 @@ export function InspectorPlayer({ book }) {
         </div>
 
         {/* Sleep Timer Menu */}
-        {showTimerMenu && (
         {showTimerMenu && audio.tierCapabilities?.allowSleepTimer && (
           <div className="mt-2 p-2.5 border-[1.5px] border-ink bg-card rounded-lg shadow-hard-sm flex items-center justify-between gap-1.5">
             {[

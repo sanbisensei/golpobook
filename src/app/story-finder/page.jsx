@@ -34,12 +34,14 @@ export default function StoryFinderPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [selectedBook, setSelectedBook] = useState(null);
+  const [errorBanner, setErrorBanner] = useState(null);
 
   const handleSearch = async (searchPrompt) => {
     const promptToUse = searchPrompt || query;
     if (!promptToUse.trim()) return;
 
     setIsLoading(true);
+    setErrorBanner(null);
     setQuery(promptToUse);
 
     try {
@@ -69,11 +71,17 @@ export default function StoryFinderPage() {
           });
         }
       } else {
-        alert(data.message || "Failed to search stories.");
+        setErrorBanner({
+          code: data.error || "ERROR",
+          message: data.message || "Failed to search stories.",
+        });
       }
     } catch (err) {
       console.error("Story finder client error:", err);
-      alert("Network error connecting to Story Finder service.");
+      setErrorBanner({
+        code: "NETWORK",
+        message: "Network error connecting to Story Finder service.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -90,6 +98,28 @@ export default function StoryFinderPage() {
           <main className="flex-1 p-4 md:p-6 lg:p-10 overflow-y-auto">
             {/* Clean Editorial Search Header */}
             <div className={`max-w-3xl ${!results ? "mx-auto pt-8 md:pt-16" : ""} mb-8`}>
+              {errorBanner && (
+                <div className="mb-4 p-3.5 rounded-xl border-[1.5px] border-ink bg-canary/35 shadow-hard-2xs flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-xs font-bold text-ink">
+                    {errorBanner.message}
+                  </span>
+                  {errorBanner.code === "AUTH_REQUIRED" ? (
+                    <Link
+                      href="/login?redirectTo=/story-finder"
+                      className="px-3 py-1 rounded-lg bg-terracotta text-white border-[1.5px] border-ink font-sans text-xs font-bold uppercase"
+                    >
+                      Sign In
+                    </Link>
+                  ) : errorBanner.code === "QUOTA_EXCEEDED" ? (
+                    <Link
+                      href="/pricing"
+                      className="px-3 py-1 rounded-lg bg-terracotta text-white border-[1.5px] border-ink font-sans text-xs font-bold uppercase"
+                    >
+                      Upgrade Plan
+                    </Link>
+                  ) : null}
+                </div>
+              )}
               <div className="flex items-center gap-2.5 mb-3">
                 <div className="size-8 bg-terracotta text-white flex items-center justify-center border-[1.5px] border-ink rounded-lg shadow-hard-2xs">
                   <Sparkles className="size-4 fill-white" />

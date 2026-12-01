@@ -86,10 +86,27 @@ export function AudioProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Save playback progress to /api/audio/progress
+  // Save playback progress locally (all tiers) + cloud sync (/api/audio/progress for Plus & Premium)
   const syncProgress = useCallback(
     async (posSeconds, completed = false) => {
       if (!activeBook?.id || !currentChapter?.id) return;
+      const safePos = Math.floor(posSeconds);
+      try {
+        localStorage.setItem(
+          `golpobook_progress_${activeBook.id}`,
+          JSON.stringify({
+            chapterId: currentChapter.id,
+            positionSeconds: safePos,
+            completed: Boolean(completed),
+            updatedAt: Date.now(),
+          })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+      if (tierCapabilities.plan !== "plus" && tierCapabilities.plan !== "premium") {
+        return;
+      }
       try {
         await fetch("/api/audio/progress", {
           method: "POST",
@@ -97,15 +114,15 @@ export function AudioProvider({ children }) {
           body: JSON.stringify({
             audiobookId: activeBook.id,
             chapterId: currentChapter.id,
-            positionSeconds: Math.floor(posSeconds),
+            positionSeconds: safePos,
             completed,
           }),
         });
       } catch {
-        // Silent fail for guest/network
+        // Silent fail for network
       }
     },
-    [activeBook, currentChapter]
+    [activeBook, currentChapter, tierCapabilities.plan]
   );
 
   // Load and play a chapter
