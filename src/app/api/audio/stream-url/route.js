@@ -126,7 +126,7 @@ export async function POST(request) {
       plan: userPlan,
       maxSpeed: userPlan === "premium" ? 2.0 : userPlan === "plus" ? 1.5 : 1.0,
       allowSleepTimer: userPlan === "plus" || userPlan === "premium",
-      allowFullSeeking: userPlan !== "guest",
+      allowFullSeeking: userPlan === "plus" || userPlan === "premium",
     };
 
     // 4. Generate 15-minute Signed URL from Supabase Storage 'audio-vault'

@@ -149,12 +149,12 @@ export function TopHeader() {
       .toUpperCase() || "GB";
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 bg-background z-50 border-b border-ink px-4 md:px-6 flex items-center justify-between select-none">
+    <header className="fixed top-0 left-0 right-0 h-16 bg-background z-50 border-b border-ink px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 select-none">
       {/* Brand & Mobile Hamburger */}
-      <div className="flex items-center gap-3 md:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 min-w-0">
         <button
           onClick={() => setMobileMenuOpen((v) => !v)}
-          className="md:hidden size-9 border-[1.5px] border-ink bg-card rounded-lg flex items-center justify-center text-foreground shadow-hard-xs hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-150 cursor-pointer"
+          className="md:hidden size-9 shrink-0 border-[1.5px] border-ink bg-card rounded-lg flex items-center justify-center text-foreground shadow-hard-xs hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-150 cursor-pointer"
           type="button"
           aria-label="Open Navigation Menu"
         >
@@ -165,11 +165,11 @@ export function TopHeader() {
           )}
         </button>
 
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="size-8 bg-terracotta text-white flex items-center justify-center border-[1.5px] border-ink rounded-lg shadow-hard-xs group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-hard-sm transition-all duration-150">
+        <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group min-w-0">
+          <div className="size-8 shrink-0 bg-terracotta text-white flex items-center justify-center border-[1.5px] border-ink rounded-lg shadow-hard-xs group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-hard-sm transition-all duration-150">
             <Flame className="size-5 fill-white" />
           </div>
-          <span className="font-heading text-lg md:text-xl font-bold tracking-tight text-foreground uppercase">
+          <span className="font-heading text-base sm:text-lg md:text-xl font-bold tracking-tight text-foreground uppercase truncate">
             Golpo<span className="text-terracotta">Book</span>
           </span>
         </Link>
@@ -290,18 +290,18 @@ export function TopHeader() {
       </div>
 
       {/* Right User Actions & Auth State */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {planId === "free" && (
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-1.5 h-9 px-3 bg-terracotta text-white font-sans text-xs font-bold uppercase tracking-wider border-[1.5px] border-ink rounded-lg shadow-hard-xs hover:bg-terracotta-dark hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-sm transition-all duration-150 shrink-0"
+            className="inline-flex items-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 bg-terracotta text-white font-sans text-[10px] sm:text-xs font-bold uppercase tracking-wider border-[1.5px] border-ink rounded-lg shadow-hard-xs hover:bg-terracotta-dark hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-sm transition-all duration-150 shrink-0"
           >
-            <Sparkles className="size-3.5 fill-white" />
+            <Sparkles className="size-3 sm:size-3.5 fill-white" />
             <span>Upgrade</span>
           </Link>
         )}
 
-        <div className="relative">
+        <div className="relative hidden sm:block">
           <button
             onClick={() => setNotifOpen((v) => !v)}
             className="size-9 border-[1.5px] border-ink bg-card rounded-lg flex items-center justify-center text-foreground hover:bg-muted shadow-hard-xs hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-sm relative active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-150 cursor-pointer"
@@ -358,7 +358,7 @@ export function TopHeader() {
 
         {/* Auth State Switcher */}
         {loading ? (
-          <div className="flex items-center gap-2 pl-3 border-l-[1.5px] border-ink">
+          <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l-[1.5px] border-ink">
             <div className="size-8 bg-muted border-[1.5px] border-ink rounded-lg animate-pulse" />
             <div className="hidden lg:flex flex-col gap-1">
               <div className="h-3 w-16 bg-muted animate-pulse border border-ink/20" />
@@ -367,7 +367,7 @@ export function TopHeader() {
           </div>
         ) : user ? (
           /* Authenticated Listener Profile Dropdown */
-          <div className="pl-3 border-l-[1.5px] border-ink">
+          <div className="pl-2 sm:pl-3 border-l-[1.5px] border-ink">
             <DropdownMenu>
               <DropdownMenuTrigger
                 className="flex items-center gap-2 outline-none text-left cursor-pointer group"
@@ -440,12 +440,12 @@ export function TopHeader() {
           </div>
         ) : (
           /* Unauthenticated Guest Actions */
-          <div className="flex items-center gap-2 pl-3 border-l border-ink">
+          <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-ink">
             <Link href="/login">
               <Button
                 variant="outline"
                 size="sm"
-                className="font-heading text-xs uppercase tracking-wider h-8 px-3"
+                className="font-heading text-[11px] sm:text-xs uppercase tracking-wider h-8 px-2.5 sm:px-3"
               >
                 Sign In
               </Button>
@@ -490,6 +490,7 @@ export function TopHeader() {
               { href: "/story-finder", label: "AI Story Finder" },
               { href: "/library", label: "Library" },
               { href: "/saved", label: "Saved Shelf" },
+              { href: "/pricing", label: "Plans & Pricing" },
               { href: "/account", label: "Account" },
               { href: "/support", label: "Help & Support" },
             ].map((item) => (

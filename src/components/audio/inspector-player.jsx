@@ -463,13 +463,37 @@ export function InspectorPlayer({ book }) {
           <button
             type="button"
             onClick={() => setShowTimerMenu((v) => !v)}
+            onClick={() => {
+              if (!audio.tierCapabilities?.allowSleepTimer) {
+                audio.setStreamError({
+                  type: "UPGRADE_REQUIRED",
+                  requiredTier: "plus",
+                  message: "Sleep Timer requires GolpoBook Plus or Premium.",
+                });
+                setShowTimerMenu(false);
+                return;
+              }
+              setShowTimerMenu((v) => !v);
+            }}
             className={`py-2 font-sans font-bold text-[10px] uppercase flex items-center justify-center gap-1 cursor-pointer transition-colors ${
               audio.sleepMode
                 ? "bg-terracotta/15 text-terracotta"
+                : !audio.tierCapabilities?.allowSleepTimer
+                ? "text-muted-foreground hover:bg-muted"
                 : "hover:bg-muted active:bg-muted/80"
             }`}
+            title={
+              audio.tierCapabilities?.allowSleepTimer
+                ? "Set sleep timer"
+                : "Sleep Timer requires Plus or Premium"
+            }
           >
             <Clock className="size-3.5" />
+            {audio.tierCapabilities?.allowSleepTimer ? (
+              <Clock className="size-3.5" />
+            ) : (
+              <Lock className="size-3.5" />
+            )}
             <span>{sleepLabel}</span>
           </button>
 
@@ -494,6 +518,7 @@ export function InspectorPlayer({ book }) {
 
         {/* Sleep Timer Menu */}
         {showTimerMenu && (
+        {showTimerMenu && audio.tierCapabilities?.allowSleepTimer && (
           <div className="mt-2 p-2.5 border-[1.5px] border-ink bg-card rounded-lg shadow-hard-sm flex items-center justify-between gap-1.5">
             {[
               { id: "off", label: "Off" },

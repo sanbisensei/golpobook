@@ -34,7 +34,7 @@ export function AudioProvider({ children }) {
     plan: "guest",
     maxSpeed: 1.0,
     allowSleepTimer: false,
-    allowFullSeeking: true,
+    allowFullSeeking: false,
   });
 
   // Sleep timer state: null | "end_of_chapter" | number (seconds remaining)
@@ -58,7 +58,7 @@ export function AudioProvider({ children }) {
           plan: "guest",
           maxSpeed: 1.0,
           allowSleepTimer: false,
-          allowFullSeeking: true,
+          allowFullSeeking: false,
         });
         return;
       }
@@ -73,7 +73,7 @@ export function AudioProvider({ children }) {
         plan,
         maxSpeed: plan === "premium" ? 2.0 : plan === "plus" ? 1.5 : 1.0,
         allowSleepTimer: plan === "plus" || plan === "premium",
-        allowFullSeeking: true,
+        allowFullSeeking: plan === "plus" || plan === "premium",
       });
     };
 
@@ -296,13 +296,25 @@ export function AudioProvider({ children }) {
     [activeBook, loadAndPlayChapter]
   );
 
-  const skipBy = useCallback((deltaSeconds) => {
-    if (!audioRef.current) return;
-    const dur = audioRef.current.duration || duration || 0;
-    const next = Math.max(0, Math.min(dur || Infinity, audioRef.current.currentTime + deltaSeconds));
-    audioRef.current.currentTime = next;
-    setCurrentTime(next);
-  }, [duration]);
+  const skipBy = useCallback(
+    (deltaSeconds) => {
+      if (!audioRef.current) return;
+      const dur = audioRef.current.duration || duration || 0;
+      let effectiveDelta = deltaSeconds;
+      if (!tierCapabilities.allowFullSeeking && deltaSeconds > 15) {
+        effectiveDelta = 15;
+        setStreamError({
+          type: "UPGRADE_REQUIRED",
+          requiredTier: "plus",
+          message: "Free tier limits forward seeking to +15s. Upgrade to Plus for unrestricted scrubbing.",
+        });
+      }
+      const next = Math.max(0, Math.min(dur || Infinity, audioRef.current.currentTime + effectiveDelta));
+      audioRef.current.currentTime = next;
+      setCurrentTime(next);
+    },
+    [duration, tierCapabilities.allowFullSeeking]
+  );
 
   const seekToRatio = useCallback(
     (ratio) => {
@@ -356,23 +368,34 @@ export function AudioProvider({ children }) {
     setIsMuted(next);
   }, [isMuted]);
 
-  const setSleepTimer = useCallback((mode) => {
-    if (!mode || mode === "off") {
-      setSleepMode(null);
-      setSleepSecondsLeft(0);
-      return;
-    }
-    if (mode === "end_of_chapter") {
-      setSleepMode("end_of_chapter");
-      setSleepSecondsLeft(0);
-      return;
-    }
-    const mins = Number(mode);
-    if (mins > 0) {
-      setSleepMode("countdown");
-      setSleepSecondsLeft(mins * 60);
-    }
-  }, []);
+  const setSleepTimer = useCallback(
+    (mode) => {
+      if (!mode || mode === "off") {
+        setSleepMode(null);
+        setSleepSecondsLeft(0);
+        return;
+      }
+      if (!tierCapabilities.allowSleepTimer) {
+        setStreamError({
+          type: "UPGRADE_REQUIRED",
+          requiredTier: "plus",
+          message: "Sleep Timer requires GolpoBook Plus or Premium.",
+        });
+        return;
+      }
+      if (mode === "end_of_chapter") {
+        setSleepMode("end_of_chapter");
+        setSleepSecondsLeft(0);
+        return;
+      }
+      const mins = Number(mode);
+      if (mins > 0) {
+        setSleepMode("countdown");
+        setSleepSecondsLeft(mins * 60);
+      }
+    },
+    [tierCapabilities.allowSleepTimer]
+  );
 
   // Cache authorized chapter in IndexedDB for offline playback (REQ-30)
   const downloadChapterOffline = useCallback(async (book, chapter) => {
