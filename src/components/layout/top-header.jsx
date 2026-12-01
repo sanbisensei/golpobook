@@ -37,6 +37,7 @@ const HEADER_CATEGORIES = [
   { slug: "dystopian-sci-fi", name: "Dystopian Sci-Fi" },
   { slug: "podcasts", name: "Podcasts" },
   { slug: "e-learning", name: "E-Learning" },
+  { slug: "comedy-humor", name: "Comedy & Humor" },
   { slug: "historical-liberation-war", name: "Historical & 1971" },
   { slug: "romance-drama", name: "Romance & Drama" },
 ];
