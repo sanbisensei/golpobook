@@ -59,9 +59,11 @@ export function BrowseFeed({ initialCategories = [], initialAudiobooks = [], use
     ? [...initialAudiobooks].sort((a, b) => scoreBookForUser(b) - scoreBookForUser(a) || b.reviewsCount - a.reviewsCount)
     : initialAudiobooks;
 
-  // Default selected book is the top personalized pick (if onboarded) or featured book
+  // Default selected book is the currently playing global book (if any), else top personalized pick or featured book
   const defaultBook = (hasOnboarding ? personalizedBooks[0] : initialAudiobooks.find((b) => b.isFeatured)) || initialAudiobooks[0] || null;
-  const [selectedBook, setSelectedBook] = useState(defaultBook);
+  const [userSelectedBook, setUserSelectedBook] = useState(null);
+  const selectedBook = userSelectedBook || audio?.activeBook || defaultBook;
+  const setSelectedBook = setUserSelectedBook;
 
   // Filter books based on active category and optional language preference toggle
   const prefLangs = userPreferences?.preferred_languages || [];

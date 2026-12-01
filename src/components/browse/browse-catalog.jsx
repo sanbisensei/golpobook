@@ -18,6 +18,7 @@ import { NavigationRail } from "@/components/layout/navigation-rail";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { AudiobookCard } from "@/components/cards/audiobook-card";
 import { InspectorPlayer } from "@/components/audio/inspector-player";
+import { useAudio } from "@/context/audio-context";
 import { Button } from "@/components/ui/button";
 
 function GenreShelfRow({ category, books, selectedBook, onSelectBook, onSeeAll }) {
@@ -95,6 +96,7 @@ function GenreShelfRow({ category, books, selectedBook, onSelectBook, onSeeAll }
 export function BrowseCatalog({ initialCategories = [], initialAudiobooks = [] }) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const audio = useAudio();
 
   const urlQuery = searchParams.get("q") || "";
   const urlCategory = searchParams.get("category") || "all";
@@ -103,9 +105,10 @@ export function BrowseCatalog({ initialCategories = [], initialAudiobooks = [] }
   const [selectedCategorySlug, setSelectedCategorySlug] = useState(urlCategory);
   const [selectedLanguage, setSelectedLanguage] = useState("all");
   const [selectedTier, setSelectedTier] = useState("all");
-  const [selectedBook, setSelectedBook] = useState(
-    initialAudiobooks.find((b) => b.isFeatured) || initialAudiobooks[0] || null
-  );
+  const defaultBook = initialAudiobooks.find((b) => b.isFeatured) || initialAudiobooks[0] || null;
+  const [userSelectedBook, setUserSelectedBook] = useState(null);
+  const selectedBook = userSelectedBook || audio?.activeBook || defaultBook;
+  const setSelectedBook = setUserSelectedBook;
 
   // Keep state synced when header search updates URL params
   const [prevUrlParams, setPrevUrlParams] = useState(`${urlQuery}|${urlCategory}`);
