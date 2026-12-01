@@ -299,16 +299,6 @@ export function MobileMiniPlayer() {
                   <Play className="size-4 fill-white ml-0.5" />
                 )}
               </button>
-
-              <button
-                type="button"
-                data-no-drag="true"
-                onClick={handleCloseTap}
-                aria-label="Close player"
-                className="size-8 rounded-lg bg-muted/70 hover:bg-red-100 text-foreground border-[1.5px] border-ink shadow-hard-2xs flex items-center justify-center shrink-0 cursor-pointer"
-              >
-                <X className="size-3.5" />
-              </button>
             </div>
 
             <div className="h-1 w-full bg-muted">
