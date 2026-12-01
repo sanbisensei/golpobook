@@ -632,7 +632,13 @@ export function BookDetailView({ book }) {
           </main>
 
           {/* Right-Side Persistent Inspector Player */}
-          <InspectorPlayer book={selectedBook} />
+          <InspectorPlayer
+            book={
+              audio?.activeBook && audio.activeBook.id !== book.id && audio.isPlaying
+                ? audio.activeBook
+                : selectedBook
+            }
+          />
         </div>
       </div>
 

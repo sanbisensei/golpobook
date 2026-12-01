@@ -110,7 +110,7 @@ export function BrowseCatalog({ initialCategories = [], initialAudiobooks = [] }
   const selectedBook = userSelectedBook || audio?.activeBook || defaultBook;
   const setSelectedBook = (b) => {
     setUserSelectedBook(b);
-    if (b && audio && !audio.isPlaying) {
+    if (b && audio && audio.activeBook?.id !== b.id) {
       audio.selectBook(b, false);
     }
   };

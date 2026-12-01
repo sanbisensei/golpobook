@@ -257,7 +257,8 @@ export function AudioProvider({ children }) {
 
       if (audioRef.current) {
         audioRef.current.pause();
-        audioRef.current.src = "";
+        audioRef.current.removeAttribute("src");
+        audioRef.current.load();
       }
 
       setActiveBook(book);
@@ -267,27 +268,39 @@ export function AudioProvider({ children }) {
       setDuration(0);
       setStreamError(null);
 
-      // Check saved progress if signed in
+      // Check cloud progress (Plus/Premium) or local device fallback (Free/Guest)
       let resumeIdx = 0;
       let resumeSec = 0;
       try {
         const res = await fetch(`/api/audio/progress?audiobookId=${book.id}`);
+        let progress = null;
         if (res.ok) {
-          const { progress } = await res.json();
-          if (progress?.chapter_id && book.chapters?.length) {
-            const foundIdx = book.chapters.findIndex(
-              (c) => c.id === progress.chapter_id,
-            );
-            if (foundIdx >= 0) {
-              resumeIdx = foundIdx;
-              resumeSec = progress.position_seconds || 0;
-              setActiveChapterIndex(foundIdx);
-              setCurrentTime(resumeSec);
-            }
+          const json = await res.json();
+          progress = json.progress;
+        }
+        if (!progress) {
+          const raw = localStorage.getItem(`golpobook_progress_${book.id}`);
+          if (raw) {
+            const local = JSON.parse(raw);
+            progress = {
+              chapter_id: local.chapterId,
+              position_seconds: local.positionSeconds,
+            };
+          }
+        }
+        if (progress?.chapter_id && book.chapters?.length) {
+          const foundIdx = book.chapters.findIndex(
+            (c) => c.id === progress.chapter_id,
+          );
+          if (foundIdx >= 0) {
+            resumeIdx = foundIdx;
+            resumeSec = progress.position_seconds || 0;
+            setActiveChapterIndex(foundIdx);
+            setCurrentTime(resumeSec);
           }
         }
       } catch {
-        // Ignore for guests
+        // Ignore for guests/storage errors
       }
 
       if (autoPlay) {
