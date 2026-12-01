@@ -108,7 +108,12 @@ export function BrowseCatalog({ initialCategories = [], initialAudiobooks = [] }
   const defaultBook = initialAudiobooks.find((b) => b.isFeatured) || initialAudiobooks[0] || null;
   const [userSelectedBook, setUserSelectedBook] = useState(null);
   const selectedBook = userSelectedBook || audio?.activeBook || defaultBook;
-  const setSelectedBook = setUserSelectedBook;
+  const setSelectedBook = (b) => {
+    setUserSelectedBook(b);
+    if (b && audio && !audio.isPlaying) {
+      audio.selectBook(b, false);
+    }
+  };
 
   // Keep state synced when header search updates URL params
   const [prevUrlParams, setPrevUrlParams] = useState(`${urlQuery}|${urlCategory}`);

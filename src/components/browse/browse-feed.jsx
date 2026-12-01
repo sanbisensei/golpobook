@@ -63,7 +63,12 @@ export function BrowseFeed({ initialCategories = [], initialAudiobooks = [], use
   const defaultBook = (hasOnboarding ? personalizedBooks[0] : initialAudiobooks.find((b) => b.isFeatured)) || initialAudiobooks[0] || null;
   const [userSelectedBook, setUserSelectedBook] = useState(null);
   const selectedBook = userSelectedBook || audio?.activeBook || defaultBook;
-  const setSelectedBook = setUserSelectedBook;
+  const setSelectedBook = (b) => {
+    setUserSelectedBook(b);
+    if (b && audio && !audio.isPlaying) {
+      audio.selectBook(b, false);
+    }
+  };
 
   // Filter books based on active category and optional language preference toggle
   const prefLangs = userPreferences?.preferred_languages || [];

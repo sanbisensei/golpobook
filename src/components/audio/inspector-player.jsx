@@ -36,13 +36,6 @@ export function InspectorPlayer({ book }) {
   const [isOfflineCached, setIsOfflineCached] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  // Sync incoming book prop into global AudioProvider when it changes
-  useEffect(() => {
-    if (book && audio && audio.activeBook?.id !== book.id && !audio.isPlaying) {
-      audio.selectBook(book, false);
-    }
-  }, [book, audio]);
-
   // Display either the incoming selected book or the currently playing global book
   const displayBook = book || audio?.activeBook || null;
 
