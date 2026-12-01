@@ -169,8 +169,8 @@ export function MobileMiniPlayer() {
 
     const centerX = nextX + cardW / 2;
     const inCloseZone =
-      (nextY < 135 || e.clientY < 135) &&
-      Math.abs(centerX - window.innerWidth / 2) < 130;
+      (nextY < 170 || e.clientY < 180) &&
+      Math.abs(centerX - window.innerWidth / 2) < 160;
     st.inCloseZone = inCloseZone;
     setOverCloseZone(inCloseZone);
   };
@@ -180,7 +180,7 @@ export function MobileMiniPlayer() {
     if (!st.active) return;
     const shouldClose =
       st.inCloseZone ||
-      (st.moved && e?.clientY < 120 && Math.abs(e.clientX - window.innerWidth / 2) < 130);
+      (st.moved && e?.clientY > 0 && e.clientY < 180 && Math.abs(e.clientX - window.innerWidth / 2) < 160);
     st.active = false;
     st.inCloseZone = false;
     setIsDragging(false);
@@ -202,29 +202,29 @@ export function MobileMiniPlayer() {
 
   return (
     <>
-      {/* Huge Cut-Circle Drop-to-Close Zone hanging from the TOP (appears while dragging) */}
+      {/* Huge Cut-Circle Drop-to-Close Zone hanging from the TOP (underneath dragged player) */}
       {!expanded && isDragging && (
-        <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
+        <div className="lg:hidden fixed top-0 left-0 right-0 z-[55] flex justify-center pointer-events-none">
           <div
-            className={`w-64 h-28 rounded-b-full border-b-2 border-x-2 border-ink font-sans text-xs font-bold uppercase flex flex-col items-center justify-end pb-4 gap-1 shadow-hard-md transition-all duration-150 ${
+            className={`w-80 h-36 rounded-b-full border-b-2 border-x-2 border-ink font-sans text-xs font-bold uppercase flex flex-col items-center justify-end pb-5 gap-1.5 shadow-hard-md transition-all duration-150 ${
               overCloseZone
-                ? "bg-red-600 text-white scale-110"
+                ? "bg-red-600 text-white scale-105"
                 : "bg-card/95 text-foreground"
             }`}
           >
             <div
-              className={`size-9 rounded-full border-[1.5px] border-ink flex items-center justify-center ${
+              className={`size-10 rounded-full border-[1.5px] border-ink flex items-center justify-center ${
                 overCloseZone ? "bg-white text-red-600" : "bg-red-100 text-red-700"
               }`}
             >
-              <X className="size-5 stroke-[2.5]" />
+              <X className="size-6 stroke-[2.5]" />
             </div>
             <span>{overCloseZone ? "Release to Close" : "Drop Here to Close"}</span>
           </div>
         </div>
       )}
 
-      {/* Draggable Floating Mini-Player (Mobile/Tablet Only) */}
+      {/* Draggable Floating Mini-Player (Mobile/Tablet Only — renders ON TOP of drop circle) */}
       {!expanded && (
         <div
           ref={cardRef}
@@ -237,7 +237,9 @@ export function MobileMiniPlayer() {
               ? { left: `${dragPos.x}px`, top: `${dragPos.y}px`, width: "min(calc(100vw - 16px), 360px)" }
               : undefined
           }
-          className={`lg:hidden fixed z-40 touch-none select-none ${
+          className={`lg:hidden fixed touch-none select-none ${
+            isDragging ? "z-[60]" : "z-40"
+          } ${
             dragPos
               ? ""
               : "bottom-14 md:bottom-2 left-2 right-2"
