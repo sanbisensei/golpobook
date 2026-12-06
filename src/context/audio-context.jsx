@@ -553,6 +553,13 @@ export function AudioProvider({ children }) {
       }
 
       const audioRes = await fetch(data.streamUrl);
+      if (!audioRes.ok) {
+        setStreamError({
+          type: "DOWNLOAD_ERROR",
+          message: `Failed to download chapter audio (HTTP ${audioRes.status}).`,
+        });
+        return { ok: false };
+      }
       const blob = await audioRes.blob();
       await saveChapterOffline({
         chapterId: chapter.id,
@@ -561,7 +568,13 @@ export function AudioProvider({ children }) {
         blob,
       });
       return { ok: true, cached: true };
-    } catch {
+    } catch (err) {
+      setStreamError({
+        type: "DOWNLOAD_ERROR",
+        message:
+          err?.message ||
+          "Unable to cache chapter offline. Check your connection or storage space.",
+      });
       return { ok: false };
     }
   }, []);
